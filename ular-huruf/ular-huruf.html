@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ular Huruf</title>
+<style>
+/* ===== KIT TAMPILAN (dipakai semua game) ===== */
+:root{
+  --p:#FF7A45; --a:#2EC4B6; --bg:#FFF6E9;
+  --pd:color-mix(in srgb,var(--p) 72%,#000);
+  --ad:color-mix(in srgb,var(--a) 72%,#000);
+  --ink:#2B2D42; --mut:#7A8199; --ok:#22B573; --no:#EF476F; --card:#fff; --r:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{font-family:"Nunito","Baloo 2","Segoe UI Rounded","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);user-select:none;-webkit-user-select:none;overflow-x:hidden}
+.bgdots{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+   radial-gradient(circle at 12% 8%,color-mix(in srgb,var(--p) 16%,transparent) 0 110px,transparent 111px),
+   radial-gradient(circle at 92% 28%,color-mix(in srgb,var(--a) 14%,transparent) 0 80px,transparent 81px),
+   radial-gradient(circle at 80% 92%,color-mix(in srgb,var(--p) 12%,transparent) 0 150px,transparent 151px),
+   radial-gradient(circle at 6% 70%,color-mix(in srgb,var(--a) 12%,transparent) 0 60px,transparent 61px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 6px;max-width:760px;margin:0 auto}
+.brand,.pill{background:var(--card);padding:8px 14px;border-radius:999px;font-weight:900;font-size:14px;box-shadow:0 4px 0 rgba(0,0,0,.06)}
+.brand b{color:var(--p)}
+.pill:empty{display:none}
+.wrap{max-width:760px;margin:0 auto;padding:10px 16px 20px}
+.card{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:0 8px 0 rgba(0,0,0,.05),0 14px 34px rgba(0,0,0,.06)}
+.btn{border:0;cursor:pointer;font:inherit;font-weight:900;font-size:18px;color:#fff;background:var(--p);padding:14px 26px;border-radius:18px;box-shadow:0 6px 0 var(--pd);transition:transform .08s,box-shadow .08s;touch-action:manipulation}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--pd)}
+.btn.alt{background:var(--a);box-shadow:0 6px 0 var(--ad)}
+.btn.ghost{background:#EEF0F5;color:var(--ink);box-shadow:0 6px 0 #D3D7E2}
+.btn:disabled{opacity:.45;pointer-events:none}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.screen{display:none}
+.screen.on{display:block;animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:28px 20px 26px}
+.hero .big{font-size:88px;line-height:1.1;margin-bottom:6px;display:inline-block;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+.hero h1{font-size:32px;font-weight:900;line-height:1.15;margin-bottom:6px}
+.hero>p{color:var(--mut);font-weight:700;margin-bottom:18px}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:-6px 0 16px}
+.badges span{background:#F1F4FA;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:800;color:var(--ink)}
+.learn,.howto{border-radius:16px;padding:12px 14px;text-align:left;font-size:14px;font-weight:700;line-height:1.45;margin:0 auto 12px;max-width:440px}
+.learn{background:color-mix(in srgb,var(--a) 12%,#fff);border:2px dashed var(--a)}
+.learn b{color:var(--ad)}
+.howto{background:color-mix(in srgb,var(--p) 9%,#fff);border:2px dashed var(--p);margin-bottom:22px}
+.howto b{color:var(--pd)}
+.modal{position:fixed;inset:0;background:rgba(20,22,45,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:80}
+.modal.on{display:flex}
+.modal .card{max-width:380px;width:100%;text-align:center;animation:pop .3s}
+.modal h2{font-size:28px;font-weight:900}
+.modal p{color:var(--mut);font-weight:700;margin:6px 0 18px;line-height:1.4}
+.e-icon{font-size:70px;line-height:1.1}
+.stars{font-size:42px;letter-spacing:6px;margin:6px 0}
+.toast{position:fixed;left:50%;top:16%;transform:translate(-50%,0) scale(.6);font-size:26px;font-weight:900;padding:12px 22px;border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:.22s;z-index:90;text-align:center;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:95;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.pulse{animation:pulse .5s}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.foot{text-align:center;color:var(--mut);font-size:12px;font-weight:700;padding:10px 16px 22px}
+.q{font-size:22px;font-weight:900;text-align:center;margin:4px 0 14px;line-height:1.3}
+.sub{color:var(--mut);font-weight:700;text-align:center;font-size:14px}
+.progress{height:12px;background:#EEF0F5;border-radius:99px;overflow:hidden;margin:0 0 14px}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--p));border-radius:99px;transition:width .4s}
+.fact{margin-top:14px;background:#FFFBEA;border:2px solid #FFE08A;border-radius:16px;padding:12px 14px;font-weight:700;font-size:14px;line-height:1.45;display:none}
+.fact.on{display:block;animation:pop .3s}
+.dragging{opacity:.25}
+.ghost-drag{transform:scale(1.12) rotate(-4deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.25));transition:none}
+.drop-hover{outline:4px dashed var(--a);outline-offset:3px}
+@media (max-width:420px){.hero h1{font-size:26px}.q{font-size:19px}.btn{font-size:16px;padding:13px 20px}}
+/* arcade */
+canvas.arena{display:block;margin:0 auto;border-radius:20px;touch-action:none;box-shadow:inset 0 0 0 3px rgba(0,0,0,.06)}
+.dpad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,54px);gap:6px;justify-content:center;margin:12px auto 0}
+.dpad button{border:0;border-radius:16px;background:var(--p);color:#fff;font-size:24px;font-weight:900;box-shadow:0 5px 0 var(--pd);touch-action:manipulation;cursor:pointer}
+.dpad button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--pd)}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.choices .btn{padding:14px 8px;font-size:20px}
+.choices .btn.ok{background:var(--ok);box-shadow:0 6px 0 #178A55}
+.choices .btn.bad{background:var(--no);box-shadow:0 6px 0 #B82F50}
+</style>
+<style>
+.word{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.word .ic{font-size:40px;margin-right:6px}
+.word .l{width:38px;height:46px;border-radius:12px;background:#fff;border:3px dashed #C9D3C0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#C9D3C0}
+.word .l.done{border:3px solid var(--p);background:var(--p);color:#fff;animation:pop .3s}
+.word .l.next{border-color:var(--a);color:var(--a)}
+</style>
+</head>
+<body>
+<script>
+/* ╔════════════════════ Ular Huruf ════════════════════╗
+   kata : daftar kata (huruf besar) + emoji gambarnya
+   hurufPengecoh : jumlah huruf jebakan di arena
+   kecepatan : 1 = normal, 0.7 = lebih pelan, 1.4 = lebih cepat
+   ╚═══════════════════════════════════════════════════════╝ */
+const CONFIG = {
+  brand: "Liisa Education",
+  judul: "Ular Huruf",
+  subjudul: "Makan huruf sesuai urutan kata!",
+  ikon: "🐍",
+  usia: "5–9 tahun",
+  kategori: "Bahasa & Membaca",
+  belajar: "Mengeja dan urutan huruf dalam kata, mengenal huruf, serta perencanaan arah.",
+  caraMain: "Arahkan ular dengan tombol panah atau geser layar. Makan huruf sesuai urutan kata di atas. Hati-hati, huruf yang salah mengurangi nyawa!",
+  warnaUtama: "#43AA8B",
+  warnaKedua: "#F9844A",
+  warnaLatar: "#F0FAF5",
+  efekSuara: true,
+  suaraBicara: true
+};
+const DATA = {
+  jumlahKata: 6,
+  hurufPengecoh: 3,
+  nyawa: 3,
+  kecepatan: 1,
+  kata: [
+    { kata: "IKAN", ikon: "🐟" },
+    { kata: "BOLA", ikon: "⚽" },
+    { kata: "SAPI", ikon: "🐄" },
+    { kata: "BUKU", ikon: "📚" },
+    { kata: "APEL", ikon: "🍎" },
+    { kata: "BULAN", ikon: "🌙" },
+    { kata: "GAJAH", ikon: "🐘" },
+    { kata: "PISANG", ikon: "🍌" },
+    { kata: "KUCING", ikon: "🐱" },
+    { kata: "RUMAH", ikon: "🏠" }
+  ]
+};
+</script>
+
+<main class="wrap" id="wrap">
+  <section class="screen" id="s-game">
+    <div class="word" id="word"></div>
+    <canvas class="arena" id="cv"></canvas>
+    <div id="pad"></div>
+  </section>
+</main>
+
+<script>
+/* ===== KIT MESIN (dipakai semua game) — tidak perlu diedit ===== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+(function setupKit(){
+  const C = CONFIG, root = document.documentElement.style;
+  if (C.warnaUtama) root.setProperty('--p', C.warnaUtama);
+  if (C.warnaKedua) root.setProperty('--a', C.warnaKedua);
+  if (C.warnaLatar) root.setProperty('--bg', C.warnaLatar);
+  document.title = C.judul + ' | ' + C.brand;
+
+  document.body.insertAdjacentHTML('afterbegin',
+    `<div class="bgdots"></div><header class="top"><div class="brand">🎮 <b>${C.brand}</b></div><div class="pill" id="hud"></div></header>`);
+  $('#wrap').insertAdjacentHTML('afterbegin',
+    `<section class="screen on" id="s-start"><div class="card hero">
+      <div class="big">${C.ikon}</div><h1>${C.judul}</h1><p>${C.subjudul}</p>
+      <div class="badges">${C.usia ? `<span>👶 ${C.usia}</span>` : ''}${C.kategori ? `<span>📚 ${C.kategori}</span>` : ''}</div>
+      <div class="learn"><b>🎯 Yang dipelajari:</b> ${C.belajar}</div>
+      <div class="howto"><b>🕹️ Cara main:</b> ${C.caraMain}</div>
+      <button class="btn" id="b-start">Main Sekarang ▶</button></div></section>`);
+  document.body.insertAdjacentHTML('beforeend',
+    `<div class="modal" id="m-end"><div class="card"><div class="e-icon" id="e-icon">🏆</div><h2 id="e-title"></h2>
+      <div class="stars" id="e-stars"></div><p id="e-msg"></p>
+      <div class="row"><button class="btn" id="b-again">Main Lagi 🔁</button><button class="btn ghost" id="b-home">Menu</button></div></div></div>
+     <div class="toast" id="toast"></div><footer class="foot">© ${new Date().getFullYear()} ${C.brand}</footer>`);
+
+  $('#b-start').onclick = () => { sfx.tap(); show('s-game'); startGame(); };
+  $('#b-again').onclick = () => { sfx.tap(); show('s-game'); startGame(); };
+  $('#b-home').onclick = () => { sfx.tap(); hud(''); show('s-start'); };
+})();
+
+/* ---------- Suara (Web Audio, tanpa file mp3) ---------- */
+let _ac;
+function tone(freq, dur, type = 'sine', vol = .18, delay = 0){
+  if (CONFIG.efekSuara === false) return;
+  try{
+    _ac = _ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = _ac.currentTime + delay, o = _ac.createOscillator(), g = _ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g); g.connect(_ac.destination); o.start(t); o.stop(t + dur);
+  }catch(e){}
+}
+const sfx = {
+  tap(){ tone(540, .06, 'square', .05); },
+  ok(){ tone(660, .14, 'triangle'); tone(990, .24, 'triangle', .18, .1); },
+  no(){ tone(200, .22, 'sawtooth', .09); tone(150, .28, 'sawtooth', .08, .12); },
+  pop(){ tone(880, .08, 'sine', .15); tone(1320, .06, 'sine', .1, .05); },
+  coin(){ tone(1200, .07, 'square', .06); tone(1600, .12, 'square', .06, .07); },
+  win(){ [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .3, 'triangle', .16, i * .11)); },
+};
+
+/* ---------- Suara bicara (Text-to-Speech bawaan HP) ---------- */
+function speak(text, lang = 'id-ID', rate = .9){
+  if (CONFIG.suaraBicara === false || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang; u.rate = rate; u.pitch = 1.1;
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.replace('_', '-').startsWith(lang.slice(0, 2)));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------- Tampilan ---------- */
+function show(id){ $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); $('#m-end').classList.remove('on'); scrollTo(0, 0); }
+function hud(html){ $('#hud').innerHTML = html; }
+function toast(text, color){
+  const el = $('#toast'); el.innerHTML = text; el.style.color = color || 'var(--ink)';
+  el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1000);
+}
+function flash(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function confetti(n = 90){
+  const cs = ['#FF7A45', '#2EC4B6', '#FFD166', '#EF476F', '#7B61FF', '#22B573'];
+  for (let i = 0; i < n; i++){
+    const d = document.createElement('div'); d.className = 'conf';
+    d.style.left = Math.random() * 100 + 'vw'; d.style.background = cs[i % cs.length];
+    d.style.animationDuration = 2 + Math.random() * 2 + 's'; d.style.animationDelay = Math.random() * .6 + 's';
+    d.style.borderRadius = Math.random() > .5 ? '50%' : '3px';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 4800);
+  }
+}
+function endGame(score, max, msg, icon){
+  const r = max ? score / max : 0, st = r >= .9 ? 3 : r >= .6 ? 2 : r > 0 ? 1 : 0;
+  $('#e-icon').textContent = icon || (st === 3 ? '🏆' : st === 2 ? '🥈' : '💪');
+  $('#e-stars').textContent = '⭐'.repeat(st) + '☆'.repeat(3 - st);
+  $('#e-title').textContent = st === 3 ? 'Luar Biasa!' : st === 2 ? 'Hebat!' : 'Ayo Coba Lagi!';
+  $('#e-msg').innerHTML = msg || `Skor kamu <b>${score}</b> dari <b>${max}</b>`;
+  setTimeout(() => { $('#m-end').classList.add('on'); if (st >= 2){ sfx.win(); confetti(); } }, 350);
+}
+function setProgress(el, done, total){ el.firstElementChild.style.width = (done / total * 100) + '%'; }
+
+/* ---------- Util ---------- */
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--){ const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const rupiah = n => 'Rp' + n.toLocaleString('id-ID');
+
+/* ---------- Drag & drop (HP + komputer) ----------
+   drag(el, { target: '.selector', onDrop(el, target), onMiss(el), enabled() }) */
+function drag(el, opt){
+  el.style.touchAction = 'none';
+  el.addEventListener('pointerdown', e => {
+    if (opt.enabled && !opt.enabled(el)) return;
+    e.preventDefault();
+    const r = el.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
+    const g = el.cloneNode(true); g.classList.add('ghost-drag');
+    Object.assign(g.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 100, pointerEvents: 'none' });
+    document.body.appendChild(g); el.classList.add('dragging'); sfx.tap();
+    const find = ev => document.elementsFromPoint(ev.clientX, ev.clientY).find(x => x.matches && x.matches(opt.target));
+    const clear = () => $$('.drop-hover').forEach(d => d.classList.remove('drop-hover'));
+    const mv = ev => { g.style.left = ev.clientX - ox + 'px'; g.style.top = ev.clientY - oy + 'px'; clear(); const t = find(ev); if (t) t.classList.add('drop-hover'); };
+    const up = ev => {
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      const t = ev.type === 'pointerup' ? find(ev) : null; clear(); g.remove(); el.classList.remove('dragging');
+      if (t) opt.onDrop(el, t); else if (opt.onMiss) opt.onMiss(el);
+    };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+}
+
+/* ---------- Game arcade: canvas, geser, tombol arah ---------- */
+function playing(){ return $('#s-game').classList.contains('on') && !$('#m-end').classList.contains('on'); }
+function fitCanvas(cv, ratio = 1.25, maxW = 520, reserve = 210){
+  const pe = cv.parentElement, ps = getComputedStyle(pe);
+  const w = Math.floor(Math.min((pe.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight)) || 320, maxW));
+  const h = Math.round(Math.max(260, Math.min(w * ratio, innerHeight - reserve)));
+  const d = Math.min(devicePixelRatio || 1, 2);
+  cv.width = w * d; cv.height = h * d; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const cx = cv.getContext('2d'); cx.setTransform(d, 0, 0, d, 0, 0);
+  return { W: w, H: h, cx };
+}
+function swipe(el, fn){
+  let sx = null, sy = null;
+  el.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+  el.addEventListener('pointerup', e => {
+    if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    fn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
+  });
+}
+function keys(fn){
+  addEventListener('keydown', e => {
+    const k = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R' }[e.key];
+    if (k && playing()){ e.preventDefault(); fn(k); }
+  });
+}
+function dpad(el, fn){
+  el.classList.add('dpad');
+  el.innerHTML = '<i></i><button data-k="U">▲</button><i></i><button data-k="L">◀</button><i></i><button data-k="R">▶</button><i></i><button data-k="D">▼</button><i></i>';
+  el.querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); fn(b.dataset.k); flash(b, 'pulse'); }));
+}
+const hati = (n, max) => '❤️'.repeat(Math.max(0, n)) + '🤍'.repeat(Math.max(0, max - n));
+</script>
+<script>
+const cv = $('#cv'), COLS = 11, ROWS = 12, WARNA = ['#F94144', '#F3722C', '#F9C74F', '#90BE6D', '#577590', '#9B5DE5', '#F15BB5'];
+let W, H, cx, cs, raf, last, acc, snake, dir, nextDir, grow, items, words, wi, idx, score, lives, over, pause;
+
+function startGame(){
+  ({ W, H, cx } = fitCanvas(cv, ROWS / COLS, 460, 330));
+  cs = Math.floor(Math.min(W / COLS, H / ROWS)); W = cs * COLS; H = cs * ROWS;
+  const d = Math.min(devicePixelRatio || 1, 2); cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cx.setTransform(d, 0, 0, d, 0, 0);
+  words = pick(DATA.kata, Math.min(DATA.jumlahKata, DATA.kata.length)); wi = 0; score = 0; lives = DATA.nyawa; over = false;
+  kataBaru(); cancelAnimationFrame(raf); last = performance.now(); acc = 0; raf = requestAnimationFrame(tick);
+}
+const hudUp = () => hud(`${hati(lives, DATA.nyawa)} · 📝 ${score}/${words.length}`);
+function kataBaru(){
+  const w = words[wi]; idx = 0; pause = .8;
+  snake = [{ x: 2, y: 6 }, { x: 1, y: 6 }, { x: 0, y: 6 }]; dir = nextDir = 'R'; grow = 0;
+  items = []; [...w.kata].forEach(h => taruh(h, true));
+  const pool = 'ABCDEFGHIJKLMNOPRSTUW'.split('').filter(h => !w.kata.includes(h));
+  pick(pool, DATA.hurufPengecoh).forEach(h => taruh(h, false));
+  tampilKata(); hudUp(); speak(w.kata.toLowerCase());
+}
+function taruh(h, benar){
+  let p, tries = 0;
+  do { p = { x: rand(0, COLS - 1), y: rand(0, ROWS - 1) }; tries++; }
+  while (tries < 200 && (snake.some(s => s.x === p.x && s.y === p.y) || items.some(i => i.x === p.x && i.y === p.y) || (p.y === snake[0].y && p.x >= snake[0].x && p.x <= snake[0].x + 3)));
+  items.push({ ...p, h, benar, c: WARNA[items.length % WARNA.length] });
+}
+function tampilKata(){
+  const w = words[wi];
+  $('#word').innerHTML = `<span class="ic">${w.ikon}</span>` + [...w.kata].map((h, i) => `<div class="l ${i < idx ? 'done' : i === idx ? 'next' : ''}">${i < idx ? h : i === idx ? '?' : ''}</div>`).join('');
+}
+function belok(k){
+  const opp = { U: 'D', D: 'U', L: 'R', R: 'L' };
+  if (k !== opp[dir]) nextDir = k;
+}
+dpad($('#pad'), belok); swipe(cv, belok); keys(belok);
+
+function tick(now){
+  if (!playing() || over) return;
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (pause > 0) pause -= dt; else {
+    acc += dt; const step = .28 / DATA.kecepatan;
+    while (acc >= step){ acc -= step; langkah(); if (over) return; }
+  }
+  draw(); raf = requestAnimationFrame(tick);
+}
+function langkah(){
+  dir = nextDir;
+  const h = snake[0], v = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] }[dir];
+  const n = { x: (h.x + v[0] + COLS) % COLS, y: (h.y + v[1] + ROWS) % ROWS };
+  snake.unshift(n); if (grow > 0) grow--; else snake.pop();
+  const it = items.find(i => i.x === n.x && i.y === n.y); if (!it) return;
+  const w = words[wi].kata;
+  if (it.h === w[idx]){
+    items.splice(items.indexOf(it), 1); idx++; grow++; sfx.pop(); speak(it.h.toLowerCase(), 'id-ID', 1.1); tampilKata();
+    if (idx >= w.length){
+      score++; hudUp(); sfx.win(); confetti(40); toast(`${words[wi].ikon} ${w}!`, 'var(--ok)');
+      setTimeout(() => speak(w.toLowerCase()), 400);
+      wi++; pause = 99;
+      if (wi >= words.length){ over = true; draw(); return endGame(score, words.length, `Kamu mengeja <b>${score}</b> kata dengan benar!`, '🐍'); }
+      setTimeout(() => { if (!over) kataBaru(); }, 1500);
+    }
+  } else {
+    items.splice(items.indexOf(it), 1); taruh(it.h, it.benar);
+    lives--; hudUp(); sfx.no(); flash(cv, 'shake'); toast(`Bukan ${it.h}! Cari huruf ${w[idx]}`, 'var(--no)'); pause = .6;
+    if (lives <= 0){ over = true; draw(); endGame(score, words.length, `Kamu mengeja <b>${score}</b> kata. Ayo coba lagi!`, '🐍'); }
+  }
+}
+function draw(){
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++){ cx.fillStyle = (x + y) % 2 ? '#B7E4A6' : '#C6EDB5'; cx.fillRect(x * cs, y * cs, cs, cs); }
+  cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = `900 ${cs * .6}px Nunito, system-ui, sans-serif`;
+  items.forEach(i => { cx.fillStyle = i.c; cx.beginPath(); cx.arc(i.x * cs + cs / 2, i.y * cs + cs / 2, cs * .44, 0, 7); cx.fill(); cx.fillStyle = '#fff'; cx.fillText(i.h, i.x * cs + cs / 2, i.y * cs + cs / 2 + 1); });
+  snake.forEach((s, k) => {
+    const r = k === 0 ? cs * .48 : cs * (.42 - Math.min(.12, k * .01));
+    cx.fillStyle = k === 0 ? '#2D6A4F' : k % 2 ? '#40916C' : '#52B788';
+    cx.beginPath(); cx.arc(s.x * cs + cs / 2, s.y * cs + cs / 2, r, 0, 7); cx.fill();
+  });
+  const h = snake[0], v = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] }[dir], px = -v[1], py = v[0];
+  [-1, 1].forEach(sd => {
+    const ex = h.x * cs + cs / 2 + v[0] * cs * .15 + px * sd * cs * .2, ey = h.y * cs + cs / 2 + v[1] * cs * .15 + py * sd * cs * .2;
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(ex, ey, cs * .13, 0, 7); cx.fill();
+    cx.fillStyle = '#111'; cx.beginPath(); cx.arc(ex + v[0] * cs * .04, ey + v[1] * cs * .04, cs * .07, 0, 7); cx.fill();
+  });
+}
+</script>
+</body>
+</html>
